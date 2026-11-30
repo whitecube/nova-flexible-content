@@ -411,6 +411,14 @@ class Flexible extends Field
         }
 
         if (! is_array($value)) {
+            // When resolving form fields (GET) or syncing dependent fields (PATCH),
+            // Nova merges every field's JSON-encoded value into the request. This
+            // is not incoming Flexible content: actual submissions are decoded
+            // into arrays by the InterceptFlexibleAttributes middleware.
+            if (! in_array($request->method(), ['POST', 'PUT'])) {
+                return;
+            }
+
             throw new \Exception('Unable to parse incoming Flexible content, data should be an array.');
         }
 
