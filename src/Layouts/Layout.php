@@ -313,6 +313,30 @@ class Layout implements LayoutInterface, JsonSerializable, ArrayAccess, Arrayabl
             $field->$callable = $field->$callable->bindTo($field);
         }
 
+        // Cloning keeps the field's other closures bound to the original
+        // instance. Nova's File & Image fields define their storage, preview,
+        // thumbnail, download & delete callbacks using "$this->value", which
+        // would then read the original (unresolved) field instead of the clone.
+        foreach ((new \ReflectionObject($field))->getProperties() as $property) {
+            if ($property->isStatic() || in_array($property->getName(), $callables)) {
+                continue;
+            }
+
+            if (PHP_VERSION_ID < 80100) {
+                $property->setAccessible(true);
+            }
+
+            if (PHP_VERSION_ID >= 70400 && ! $property->isInitialized($field)) {
+                continue;
+            }
+
+            $value = $property->getValue($field);
+
+            if ($value instanceof \Closure && (new \ReflectionFunction($value))->getClosureThis() === $original) {
+                $property->setValue($field, $value->bindTo($field));
+            }
+        }
+
         return $field;
     }
 
