@@ -7,9 +7,10 @@ use Illuminate\Http\Request;
 trait ParsesFlexibleAttributes
 {
     /**
-     * The registered flexible field attributes
+     * The registered flexible field attributes, grouped by the key
+     * of the group they were registered in ('' for the root)
      *
-     * @var string
+     * @var array
      */
     protected $registered = [];
 
@@ -90,7 +91,7 @@ trait ParsesFlexibleAttributes
         }
 
         foreach ($clean['attributes'] as $attribute => $value) {
-            if (! $this->isFlexibleAttribute($attribute, $value)) {
+            if (! $this->isFlexibleAttribute($attribute, $value, $clean['key'])) {
                 continue;
             }
             $clean['attributes'][$attribute] = $this->getParsedFlexibleValue($value);
@@ -166,7 +167,7 @@ trait ParsesFlexibleAttributes
     {
         $attribute = $this->parseAttribute(strval($attribute), $group);
 
-        $this->registered[] = $attribute;
+        $this->registered[strval($group)][] = $attribute;
     }
 
     /**
@@ -175,11 +176,12 @@ trait ParsesFlexibleAttributes
      *
      * @param  string  $attribute
      * @param  mixed  $value
+     * @param  null|string  $group
      * @return bool
      */
-    protected function isFlexibleAttribute($attribute, $value)
+    protected function isFlexibleAttribute($attribute, $value, $group = null)
     {
-        if (! $this->getFlexibleAttribute($attribute)) {
+        if (! $this->getFlexibleAttribute($attribute, $group)) {
             return false;
         }
 
@@ -191,14 +193,17 @@ trait ParsesFlexibleAttributes
     }
 
     /**
-     * Retrieve a registered flexible attribute
+     * Retrieve a flexible attribute registered in the given group
      *
      * @param  string  $attribute
+     * @param  null|string  $group
      * @return \Whitecube\NovaFlexibleContent\Http\FlexibleAttribute
      */
-    protected function getFlexibleAttribute($attribute)
+    protected function getFlexibleAttribute($attribute, $group = null)
     {
-        foreach ($this->registered as $registered) {
+        // Attribute names are only unique within a group: a sibling layout or the
+        // root may use the same name for a field that isn't a Flexible.
+        foreach ($this->registered[strval($group)] ?? [] as $registered) {
             if ($registered->name === $attribute) {
                 return $registered;
             }
