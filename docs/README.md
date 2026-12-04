@@ -14,6 +14,13 @@ The Flexible field can be used in various ways and for different purposes, but i
 composer require whitecube/nova-flexible-content
 ```
 
+| Version | Laravel Nova | Laravel | PHP |
+|---------|--------------|---------|-----|
+| 2.x     | 5.12+        | 12, 13  | 8.2+ |
+| 1.x     | 4.x          | 9 – 12  | 8.0+ |
+
+Version 1.x (Nova 4) is no longer maintained.
+
 ### Usage
 
 A flexible field allows easy management of repeatable and orderable groups of fields. As opposed to the few existing solutions for Laravel Nova, this one does not have constraints on which fields you are allowed to use within these groups. That means you can use all Laravel Nova field types, and also any community-made fields.
