@@ -8,3 +8,5 @@ phpunit.xml
 .DS_Store
 Thumbs.db
 yarn.lock
+/phpstan.neon
+/.phpunit.cache

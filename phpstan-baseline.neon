@@ -1,0 +1,271 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Trait Whitecube\\NovaFlexibleContent\\Concerns\\HasMediaLibrary is used zero times and is not analysed\.$#'
+			identifier: trait.unused
+			count: 1
+			path: src/Concerns/HasMediaLibrary.php
+
+		-
+			message: '#^Call to function is_a\(\) with arguments \*NEVER\*, ''Whitecube\\\\NovaFlexibleContent\\\\Layouts\\\\LayoutInterface'' and true will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Flexible.php
+
+		-
+			message: '#^Call to function is_string\(\) with array will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: src/Flexible.php
+
+		-
+			message: '#^Call to method getOriginal\(\) on an unknown class Whitecube\\NovaPage\\Pages\\Template\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Flexible.php
+
+		-
+			message: '#^Class Whitecube\\NovaPage\\Pages\\Template not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Flexible.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: src/Flexible.php
+
+		-
+			message: '#^Instanceof between Whitecube\\NovaFlexibleContent\\Layouts\\Layout and Whitecube\\NovaFlexibleContent\\Layouts\\Layout will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: src/Flexible.php
+
+		-
+			message: '#^Instanceof between array and Whitecube\\NovaFlexibleContent\\Layouts\\LayoutInterface will always evaluate to false\.$#'
+			identifier: instanceof.alwaysFalse
+			count: 1
+			path: src/Flexible.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 2
+			path: src/Flexible.php
+
+		-
+			message: '#^PHPDoc tag @return with type array\|string is not subtype of native type array\.$#'
+			identifier: return.phpDocType
+			count: 1
+			path: src/Flexible.php
+
+		-
+			message: '#^Parameter \#1 \$object of function get_class expects object, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Flexible.php
+
+		-
+			message: '#^Parameter \#1 \$title of class Whitecube\\NovaFlexibleContent\\Layouts\\Layout constructor expects string\|null, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Flexible.php
+
+		-
+			message: '#^Parameter \#1 \.\.\.\$values of method Illuminate\\Support\\Collection\<\(int\|string\),Whitecube\\NovaFlexibleContent\\Layouts\\Layout\>\:\:push\(\) expects Whitecube\\NovaFlexibleContent\\Layouts\\Layout, Whitecube\\NovaFlexibleContent\\Layouts\\LayoutInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Flexible.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: src/Flexible.php
+
+		-
+			message: '#^Variable \$attribute on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: src/Flexible.php
+
+		-
+			message: '#^Call to function is_null\(\) with bool\|string will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: src/Http/FlexibleAttribute.php
+
+		-
+			message: '#^Call to function is_null\(\) with string will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: src/Http/FlexibleAttribute.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Http/FlexibleAttribute.php
+
+		-
+			message: '#^Method Whitecube\\NovaFlexibleContent\\Http\\FlexibleAttribute\:\:formatGroupPrefix\(\) should return string\|null but empty return statement found\.$#'
+			identifier: return.empty
+			count: 1
+			path: src/Http/FlexibleAttribute.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 4
+			path: src/Http/FlexibleAttribute.php
+
+		-
+			message: '#^Access to an undefined property Symfony\\Component\\HttpFoundation\\Response\:\:\$exception\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Middleware/InterceptFlexibleAttributes.php
+
+		-
+			message: '#^Access to an undefined property Symfony\\Component\\HttpFoundation\\Response\:\:\$original\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Middleware/InterceptFlexibleAttributes.php
+
+		-
+			message: '#^Access to an undefined property Whitecube\\NovaFlexibleContent\\Http\\Middleware\\InterceptFlexibleAttributes\:\:\$messages\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Middleware/InterceptFlexibleAttributes.php
+
+		-
+			message: '#^Argument of an invalid type string supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: src/Http/Middleware/InterceptFlexibleAttributes.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Response\:\:setData\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Http/Middleware/InterceptFlexibleAttributes.php
+
+		-
+			message: '#^Cannot assign new offset to string\.$#'
+			identifier: offsetAssign.dimType
+			count: 1
+			path: src/Http/Middleware/InterceptFlexibleAttributes.php
+
+		-
+			message: '#^Method Whitecube\\NovaFlexibleContent\\Http\\Middleware\\InterceptFlexibleAttributes\:\:getFlexibleAttribute\(\) should return Whitecube\\NovaFlexibleContent\\Http\\FlexibleAttribute but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: src/Http/Middleware/InterceptFlexibleAttributes.php
+
+		-
+			message: '#^Property Whitecube\\NovaFlexibleContent\\Http\\Middleware\\InterceptFlexibleAttributes\:\:\$registered \(string\) does not accept default value of type array\.$#'
+			identifier: property.defaultValue
+			count: 1
+			path: src/Http/Middleware/InterceptFlexibleAttributes.php
+
+		-
+			message: '#^Call to function is_array\(\) with non\-falsy\-string will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: src/Http/ParsesFlexibleAttributes.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: src/Http/ParsesFlexibleAttributes.php
+
+		-
+			message: '#^Cannot call method get\(\) on array\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/Http/ScopedRequest.php
+
+		-
+			message: '#^Cannot call method has\(\) on array\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/Http/ScopedRequest.php
+
+		-
+			message: '#^Property Whitecube\\NovaFlexibleContent\\Http\\ScopedRequest\:\:\$fileAttributes \(array\) does not accept Illuminate\\Support\\Collection\<\(int\|string\), \(int\|string\)\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: src/Http/ScopedRequest.php
+
+		-
+			message: '#^Call to function is_callable\(\) with callable\(Whitecube\\NovaFlexibleContent\\Flexible, Whitecube\\NovaFlexibleContent\\Layouts\\Layout\)\: void will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Layouts/Layout.php
+
+		-
+			message: '#^Method Whitecube\\NovaFlexibleContent\\Layouts\\Layout\:\:wrapScopedFieldRules\(\) should return array\|null but empty return statement found\.$#'
+			identifier: return.empty
+			count: 1
+			path: src/Layouts/Layout.php
+
+		-
+			message: '#^Parameter \#1 \$length of function openssl_random_pseudo_bytes expects int, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Layouts/Layout.php
+
+		-
+			message: '#^Parameter \#1 \$length of function random_bytes expects int\<1, max\>, 8\.0 given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Layouts/Layout.php
+
+		-
+			message: '#^Parameter \#2 \$model of method Laravel\\Nova\\Fields\\Field\:\:fill\(\) expects Illuminate\\Database\\Eloquent\\Model\|Laravel\\Nova\\Support\\Fluent, \$this\(Whitecube\\NovaFlexibleContent\\Layouts\\Layout\<TKey of \(int\|string\), TValue\>\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Layouts/Layout.php
+
+		-
+			message: '#^Property Whitecube\\NovaFlexibleContent\\Layouts\\Layout\<TKey of \(int\|string\),TValue\>\:\:\$casts \(array\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/Layouts/Layout.php
+
+		-
+			message: '#^Property Whitecube\\NovaFlexibleContent\\Layouts\\Layout\<TKey of \(int\|string\),TValue\>\:\:\$dates \(array\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/Layouts/Layout.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: src/Layouts/Layout.php
+
+		-
+			message: '#^Trait Illuminate\\Database\\Eloquent\\Concerns\\HasAttributes requires using class to extend Illuminate\\Database\\Eloquent\\Model, but Whitecube\\NovaFlexibleContent\\Layouts\\Layout does not\.$#'
+			identifier: class.missingExtends
+			count: 1
+			path: src/Layouts/Layout.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: src/Layouts/Layout.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 1
+			path: src/Layouts/Layout.php
+
+		-
+			message: '#^Access to an undefined property Whitecube\\NovaFlexibleContent\\Value\\FlexibleCast\:\:\$attributes\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Value/FlexibleCast.php

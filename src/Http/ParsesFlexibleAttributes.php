@@ -16,7 +16,6 @@ trait ParsesFlexibleAttributes
     /**
      * Check if given request should be handled by the middleware
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return bool
      */
     protected function requestHasParsableFlexibleInputs(Request $request)
@@ -28,7 +27,6 @@ trait ParsesFlexibleAttributes
     /**
      * Transform the request's flexible values
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return array
      */
     protected function getParsedFlexibleInputs(Request $request)
@@ -126,7 +124,7 @@ trait ParsesFlexibleAttributes
      *
      * @param  string  $attribute
      * @param  string  $group
-     * @return \Whitecube\NovaFlexibleContent\Http\FlexibleAttribute
+     * @return FlexibleAttribute
      */
     protected function parseAttribute($attribute, $group)
     {
@@ -194,7 +192,7 @@ trait ParsesFlexibleAttributes
      * Retrieve a registered flexible attribute
      *
      * @param  string  $attribute
-     * @return \Whitecube\NovaFlexibleContent\Http\FlexibleAttribute
+     * @return FlexibleAttribute
      */
     protected function getFlexibleAttribute($attribute)
     {

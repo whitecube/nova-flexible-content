@@ -3,8 +3,12 @@
 namespace Whitecube\NovaFlexibleContent\Value;
 
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
+use Illuminate\Database\Eloquent\Model;
 use Whitecube\NovaFlexibleContent\Concerns\HasFlexible;
+use Whitecube\NovaFlexibleContent\Layouts\Collection;
+use Whitecube\NovaFlexibleContent\Layouts\Layout;
 
+/** @implements CastsAttributes<Collection<array-key, Layout>, mixed> */
 class FlexibleCast implements CastsAttributes
 {
     use HasFlexible;
@@ -15,12 +19,12 @@ class FlexibleCast implements CastsAttributes
     protected $layouts = [];
 
     /**
-     * @var \Illuminate\Database\Eloquent\Model
+     * @var Model
      */
     protected $model;
 
     /**
-     * @return \Whitecube\NovaFlexibleContent\Layouts\Collection|array<\Whitecube\NovaFlexibleContent\Layouts\Layout>
+     * @return Collection<array-key, Layout>
      */
     public function get($model, string $key, $value, array $attributes)
     {
@@ -29,9 +33,30 @@ class FlexibleCast implements CastsAttributes
         return $this->cast($value, $this->getLayoutMapping());
     }
 
+    /**
+     * Serialize the given groups to their stored JSON format.
+     *
+     * @return array<string, string|null>
+     */
     public function set($model, string $key, $value, array $attributes)
     {
-        return $value;
+        if (is_null($value) || is_string($value)) {
+            return [$key => $value];
+        }
+
+        $groups = collect($value)->map(function ($group) {
+            if (! $group instanceof Layout) {
+                return $group;
+            }
+
+            return [
+                'layout' => $group->name(),
+                'key' => $group->key(),
+                'attributes' => $group->getAttributes(),
+            ];
+        });
+
+        return [$key => $groups->values()->toJson()];
     }
 
     protected function getLayoutMapping()

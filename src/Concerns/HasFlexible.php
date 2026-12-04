@@ -3,10 +3,10 @@
 namespace Whitecube\NovaFlexibleContent\Concerns;
 
 use Illuminate\Support\Collection as BaseCollection;
-use Laravel\Nova\NovaServiceProvider;
 use Laravel\Nova\Support\Fluent;
 use Whitecube\NovaFlexibleContent\Layouts\Collection;
 use Whitecube\NovaFlexibleContent\Layouts\Layout;
+use Whitecube\NovaFlexibleContent\Layouts\LayoutInterface;
 use Whitecube\NovaFlexibleContent\Value\FlexibleCast;
 
 trait HasFlexible
@@ -16,7 +16,7 @@ trait HasFlexible
      *
      * @param  string  $attribute
      * @param  array  $layoutMapping
-     * @return \Whitecube\NovaFlexibleContent\Layouts\Collection
+     * @return Collection
      */
     public function flexible($attribute, $layoutMapping = [])
     {
@@ -30,30 +30,14 @@ trait HasFlexible
      *
      * @param  mixed  $value
      * @param  array  $layoutMapping
-     * @return \Whitecube\NovaFlexibleContent\Layouts\Collection
+     * @return Collection
      */
     public function cast($value, $layoutMapping = [])
-    {
-        if (app()->getProvider(NovaServiceProvider::class) && ! app()->runningInConsole()) {
-            return $value;
-        }
-
-        return $this->toFlexible($value ?: null, $layoutMapping);
-    }
-
-    /**
-     * Parse a Flexible Content from value
-     *
-     * @param  array|string|\Illuminate\Support\Collection|null  $value
-     * @param  array  $layoutMapping
-     * @return \Whitecube\NovaFlexibleContent\Layouts\Collection
-     */
-    public function toFlexible($value, $layoutMapping = [])
     {
         $flexible = $this->getFlexibleArrayFromValue($value);
 
         if (is_null($flexible)) {
-            return new Collection();
+            return new Collection;
         }
 
         return new Collection(
@@ -64,7 +48,7 @@ trait HasFlexible
     /**
      * Transform incoming value into an array of usable layouts
      *
-     * @param  array|string|\Illuminate\Support\Collection|null  $value
+     * @param  array|string|BaseCollection|null  $value
      * @return array|null
      */
     protected function getFlexibleArrayFromValue($value)
@@ -89,8 +73,6 @@ trait HasFlexible
     /**
      * Map array with Flexible Content Layouts
      *
-     * @param  array  $flexible
-     * @param  array  $layoutMapping
      * @return array
      */
     protected function getMappedFlexibleLayouts(array $flexible, array $layoutMapping)
@@ -104,8 +86,7 @@ trait HasFlexible
      * Transform given layout value into a usable Layout instance
      *
      * @param  mixed  $item
-     * @param  array  $layoutMapping
-     * @return null|\Whitecube\NovaFlexibleContent\Layouts\LayoutInterface
+     * @return null|LayoutInterface
      */
     protected function getMappedLayout($item, array $layoutMapping)
     {
@@ -144,8 +125,7 @@ trait HasFlexible
      * @param  string  $name
      * @param  string  $key
      * @param  array  $attributes
-     * @param  array  $layoutMapping
-     * @return \Whitecube\NovaFlexibleContent\Layouts\LayoutInterface
+     * @return LayoutInterface
      */
     protected function createMappedLayout($name, $key, $attributes, array $layoutMapping)
     {

@@ -3,12 +3,12 @@
 namespace Whitecube\NovaFlexibleContent\Layouts;
 
 use ArrayAccess;
-use Illuminate\Support\Arr;
-use Illuminate\Support\Str;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Database\Eloquent\Concerns\HasAttributes;
 use Illuminate\Database\Eloquent\Concerns\HidesAttributes;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 use JsonSerializable;
 use Laravel\Nova\Fields\Field;
 use Laravel\Nova\Fields\FieldCollection;
@@ -22,14 +22,14 @@ use Whitecube\NovaFlexibleContent\Http\ScopedRequest;
  * @template TKey of array-key
  * @template TValue
  *
- * @implements \ArrayAccess<TKey, TValue>
- * @implements \Illuminate\Contracts\Support\Arrayable<TKey, TValue>
+ * @implements ArrayAccess<TKey, TValue>
+ * @implements Arrayable<TKey, TValue>
  */
-class Layout implements LayoutInterface, JsonSerializable, ArrayAccess, Arrayable
+class Layout implements Arrayable, ArrayAccess, JsonSerializable, LayoutInterface
 {
     use HasAttributes;
-    use HidesAttributes;
     use HasFlexible;
+    use HidesAttributes;
 
     /**
      * The layout's name
@@ -48,7 +48,7 @@ class Layout implements LayoutInterface, JsonSerializable, ArrayAccess, Arrayabl
     /**
      * The layout's temporary identifier
      *
-     * @var string
+     * @var string|null
      */
     protected $_key;
 
@@ -62,7 +62,7 @@ class Layout implements LayoutInterface, JsonSerializable, ArrayAccess, Arrayabl
     /**
      * The layout's registered fields
      *
-     * @var \Laravel\Nova\Fields\FieldCollection
+     * @var FieldCollection
      */
     protected $fields;
 
@@ -82,19 +82,23 @@ class Layout implements LayoutInterface, JsonSerializable, ArrayAccess, Arrayabl
 
     /**
      * The callback to be called when this layout is removed
+     *
+     * @var callable(Flexible, Layout): void
      */
     protected $removeCallbackMethod;
 
     /**
      * The maximum amount of this layout type that can be added
      * Can be set in custom layouts
+     *
+     * @var int<0, max>|null
      */
     protected $limit;
 
     /**
      * The parent model instance
      *
-     * @var \Illuminate\Database\Eloquent\Model
+     * @var Model|null
      */
     protected $model;
 
@@ -129,13 +133,12 @@ class Layout implements LayoutInterface, JsonSerializable, ArrayAccess, Arrayabl
     /**
      * Create a new base Layout instance
      *
-     * @param  string  $title
-     * @param  string  $name
-     * @param  array  $fields
-     * @param  string  $key
+     * @param  string|null  $title
+     * @param  string|null  $name
+     * @param  list<Field>|FieldCollection|null  $fields
+     * @param  string|null  $key
      * @param  array  $attributes
-     * @param  callable|null  $removeCallbackMethod
-     * @param  int|null  $limit
+     * @param  (callable(Flexible, Layout): void)|null  $removeCallbackMethod
      * @return void
      */
     public function __construct($title = null, $name = null, $fields = null, $key = null, $attributes = [], ?callable $removeCallbackMethod = null)
@@ -269,7 +272,6 @@ class Layout implements LayoutInterface, JsonSerializable, ArrayAccess, Arrayabl
      * Get a cloned instance with set values
      *
      * @param  string  $key
-     * @param  array  $attributes
      * @return Layout
      */
     public function duplicateAndHydrate($key, array $attributes = [])
@@ -284,12 +286,12 @@ class Layout implements LayoutInterface, JsonSerializable, ArrayAccess, Arrayabl
             $fields,
             $key,
             $attributes,
-            $this->removeCallbackMethod,
-            $this->limit
+            $this->removeCallbackMethod
         );
         if (! is_null($this->model)) {
             $clone->setModel($this->model);
         }
+        $clone->limit = $this->limit;
 
         return $clone;
     }
@@ -297,26 +299,39 @@ class Layout implements LayoutInterface, JsonSerializable, ArrayAccess, Arrayabl
     /**
      * Create a working field clone instance
      *
-     * @param  \Laravel\Nova\Fields\Field  $original
-     * @return \Laravel\Nova\Fields\Field
+     * @return Field
      */
     protected function cloneField(Field $original)
     {
         $field = clone $original;
 
+        // These callbacks have always been bound to the cloned field.
         $callables = ['displayCallback', 'resolveCallback', 'fillCallback', 'requiredCallback'];
 
-        foreach ($callables as $callable) {
-            if (! is_a($field->$callable ?? null, \Closure::class)) {
+        foreach ((new \ReflectionObject($field))->getProperties() as $property) {
+            if ($property->isStatic() || ! $property->isInitialized($field)) {
                 continue;
             }
 
-            try {
-                $field->$callable = $field->$callable->bindTo($field);
-            } catch (\Throwable $th) {
-                // Binding an instance to a static closure will fail. Assuming
-                // that's the cause of the error here, we leave the original
-                // closure as-is.
+            $value = $property->getValue($field);
+
+            if (! $value instanceof \Closure) {
+                continue;
+            }
+
+            $closure = new \ReflectionFunction($value);
+
+            // Static closures cannot be bound to an instance.
+            if ($closure->isStatic()) {
+                continue;
+            }
+
+            // Cloning keeps the field's other closures bound to the original
+            // instance. Nova's File & Image fields define their storage, preview,
+            // thumbnail, download & delete callbacks using "$this->value", which
+            // would then read the original (unresolved) field instead of the clone.
+            if (in_array($property->getName(), $callables) || $closure->getClosureThis() === $original) {
+                $property->setValue($field, $value->bindTo($field));
             }
         }
 
@@ -339,7 +354,6 @@ class Layout implements LayoutInterface, JsonSerializable, ArrayAccess, Arrayabl
     /**
      * Resolve fields for display using given attributes.
      *
-     * @param  array  $attributes
      * @return array
      */
     public function resolveForDisplay(array $attributes = [])
@@ -353,9 +367,6 @@ class Layout implements LayoutInterface, JsonSerializable, ArrayAccess, Arrayabl
 
     /**
      * Filter the layout's fields for detail view
-     *
-     * @param  NovaRequest  $request
-     * @param $resource
      */
     public function filterForDetail(NovaRequest $request, $resource)
     {
@@ -391,25 +402,24 @@ class Layout implements LayoutInterface, JsonSerializable, ArrayAccess, Arrayabl
     /**
      * Fill attributes using underlaying fields and incoming request
      *
-     * @param  ScopedRequest  $request
      * @return array
      */
     public function fill(ScopedRequest $request)
     {
-        return  $this->fields->map(function ($field) use ($request) {
+        return $this->fields->map(function ($field) use ($request) {
             return $field->fill($request, $this);
         })
-                ->filter(function ($callback) {
-                    return is_callable($callback);
-                })
-                ->values()
-                ->all();
+            ->filter(function ($callback) {
+                return is_callable($callback);
+            })
+            ->values()
+            ->all();
     }
 
     /**
      * Force Fill the layout with an array of attributes.
      *
-     * @param  array  $attributes
+     * @param  array<string, mixed>  $attributes
      * @return $this
      */
     public function forceFill(array $attributes)
@@ -425,25 +435,23 @@ class Layout implements LayoutInterface, JsonSerializable, ArrayAccess, Arrayabl
     /**
      * Get validation rules for fields concerned by given request
      *
-     * @param  ScopedRequest  $request
      * @param  string  $specificty
      * @param  string  $key
      * @return array
      */
     public function generateRules(ScopedRequest $request, $specificty, $key)
     {
-        return  $this->fields->map(function ($field) use ($request, $specificty, $key) {
+        return $this->fields->map(function ($field) use ($request, $specificty, $key) {
             return $this->getScopedFieldRules($field, $request, $specificty, $key);
         })
-                ->collapse()
-                ->all();
+            ->collapse()
+            ->all();
     }
 
     /**
      * Get validation rules for fields concerned by given request
      *
-     * @param  \Laravel\Nova\Fields\Field  $field
-     * @param  ScopedRequest  $request
+     * @param  Field  $field
      * @param  null|string  $specificty
      * @param  string  $key
      * @return array
@@ -454,46 +462,43 @@ class Layout implements LayoutInterface, JsonSerializable, ArrayAccess, Arrayabl
 
         $rules = call_user_func([$field, $method], $request);
 
-        return collect($rules)->mapWithKeys(function($validatorRules, $attribute) use ($key, $field, $request) {
-                $key = $request->isFileAttribute($attribute)
-                    ? $request->getFileAttribute($attribute)
-                    : $key.'.attributes.'.$attribute;
+        return collect($rules)->mapWithKeys(function ($validatorRules, $attribute) use ($key, $field, $request) {
+            $key = $request->isFileAttribute($attribute)
+                ? $request->getFileAttribute($attribute)
+                : $key.'.attributes.'.$attribute;
 
-                return [$key => $this->wrapScopedFieldRules($field, $validatorRules)];
-            })->filter()->all();
+            return [$key => $this->wrapScopedFieldRules($field, $validatorRules)];
+        })->filter()->all();
     }
 
     /**
      * The method to call when this layout is removed
      *
-     * @param  Flexible  $flexible
-     * @return mixed
+     * @return void
      */
     public function fireRemoveCallback(Flexible $flexible)
     {
         if (is_callable($this->removeCallbackMethod)) {
-            return $this->removeCallbackMethod($flexible, $this);
+            call_user_func($this->removeCallbackMethod, $flexible, $this);
+
+            return;
         }
 
-        return $this->removeCallback($flexible, $this);
+        $this->removeCallback($flexible, $this);
     }
 
     /**
      * The default behaviour when removed
      *
-     * @param  Flexible  $flexible
-     * @param  \Whitecube\NovaFlexibleContent\Layout  $layout
-     * @return mixed
+     * @param  Layout  $layout
+     * @return void
      */
-    protected function removeCallback(Flexible $flexible, $layout)
-    {
-    }
+    protected function removeCallback(Flexible $flexible, $layout) {}
 
     /**
      * Wrap the rules in an array containing field information for later use
      *
-     * @param  \Laravel\Nova\Fields\Field  $field
-     * @param  array  $rules
+     * @param  Field  $field
      * @return null|array
      */
     protected function wrapScopedFieldRules($field, array $rules)
