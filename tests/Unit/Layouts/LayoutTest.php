@@ -4,7 +4,9 @@ namespace Tests\Unit\Layouts;
 
 use PHPUnit\Framework\TestCase;
 use Laravel\Nova\Fields\DateTime;
+use Laravel\Nova\Fields\Image;
 use Laravel\Nova\Fields\Text;
+use ReflectionFunction;
 use Whitecube\NovaFlexibleContent\Layouts\Layout;
 
 class LayoutTest extends TestCase
@@ -50,5 +52,28 @@ class LayoutTest extends TestCase
 
         $this->assertSame('modified a', $layout->getAttribute('name_a'));
         $this->assertSame('modified b', $layout->getAttribute('name_b'));
+    }
+
+    public function testClonedFieldsCallbacksAreBoundToTheClone(): void
+    {
+        // Nova's Image field defines its thumbnail, preview, download & delete
+        // callbacks as closures reading "$this->value". Once cloned for a
+        // group, they must read the clone's value, not the original field's.
+        $layout = new Layout('Foo', 'bar', [Image::make('Image', 'img')]);
+
+        $field = $layout->duplicateAndHydrate('key', ['img' => 'foo.jpg'])->fields()[0];
+
+        foreach (['thumbnailUrlCallback', 'previewUrlCallback', 'downloadResponseCallback', 'deleteCallback'] as $callback) {
+            $this->assertSame($field, (new ReflectionFunction($field->$callback))->getClosureThis(), $callback);
+        }
+    }
+
+    public function testClonedFieldsKeepCallbacksBoundToOtherObjects(): void
+    {
+        $layout = new Layout('Foo', 'bar', [Text::make('Foo', 'foo')->readonly(fn () => true)]);
+
+        $field = $layout->duplicateAndHydrate('key')->fields()[0];
+
+        $this->assertSame($this, (new ReflectionFunction($field->readonlyCallback))->getClosureThis());
     }
 }

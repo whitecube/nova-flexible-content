@@ -305,19 +305,33 @@ class Layout implements LayoutInterface, JsonSerializable, ArrayAccess, Arrayabl
     {
         $field = clone $original;
 
+        // These callbacks have always been bound to the cloned field.
         $callables = ['displayCallback', 'resolveCallback', 'fillCallback', 'requiredCallback'];
 
-        foreach ($callables as $callable) {
-            if (! is_a($field->$callable ?? null, \Closure::class)) {
+        foreach ((new \ReflectionObject($field))->getProperties() as $property) {
+            if ($property->isStatic() || ! $property->isInitialized($field)) {
                 continue;
             }
 
-            try {
-                $field->$callable = $field->$callable->bindTo($field);
-            } catch (\Throwable $th) {
-                // Binding an instance to a static closure will fail. Assuming
-                // that's the cause of the error here, we leave the original
-                // closure as-is.
+            $value = $property->getValue($field);
+
+            if (! $value instanceof \Closure) {
+                continue;
+            }
+
+            $closure = new \ReflectionFunction($value);
+
+            // Static closures cannot be bound to an instance.
+            if ($closure->isStatic()) {
+                continue;
+            }
+
+            // Cloning keeps the field's other closures bound to the original
+            // instance. Nova's File & Image fields define their storage, preview,
+            // thumbnail, download & delete callbacks using "$this->value", which
+            // would then read the original (unresolved) field instead of the clone.
+            if (in_array($property->getName(), $callables) || $closure->getClosureThis() === $original) {
+                $property->setValue($field, $value->bindTo($field));
             }
         }
 
