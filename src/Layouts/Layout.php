@@ -487,7 +487,9 @@ class Layout implements LayoutInterface, JsonSerializable, ArrayAccess, Arrayabl
     public function fireRemoveCallback(Flexible $flexible)
     {
         if (is_callable($this->removeCallbackMethod)) {
-            $this->removeCallbackMethod($flexible, $this);
+            call_user_func($this->removeCallbackMethod, $flexible, $this);
+
+            return;
         }
 
         $this->removeCallback($flexible, $this);

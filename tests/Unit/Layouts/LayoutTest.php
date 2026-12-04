@@ -3,6 +3,7 @@
 namespace Tests\Unit\Layouts;
 
 use PHPUnit\Framework\TestCase;
+use Whitecube\NovaFlexibleContent\Flexible;
 use Laravel\Nova\Fields\DateTime;
 use Laravel\Nova\Fields\Image;
 use Laravel\Nova\Fields\Text;
@@ -75,5 +76,30 @@ class LayoutTest extends TestCase
         $field = $layout->duplicateAndHydrate('key')->fields()[0];
 
         $this->assertSame($this, (new ReflectionFunction($field->readonlyCallback))->getClosureThis());
+    }
+
+    /** Regression test for #540 */
+    public function testFireRemoveCallbackOnlyInvokesTheGivenCallable(): void
+    {
+        $received = null;
+
+        $layout = new class('Foo', 'bar', [], 'key', [], function ($flexible, $layout) use (&$received) {
+            $received = [$flexible, $layout];
+        }) extends Layout
+        {
+            public bool $defaultCallbackCalled = false;
+
+            protected function removeCallback(Flexible $flexible, $layout)
+            {
+                $this->defaultCallbackCalled = true;
+            }
+        };
+
+        $flexible = $this->createStub(Flexible::class);
+
+        $layout->fireRemoveCallback($flexible);
+
+        $this->assertSame([$flexible, $layout], $received);
+        $this->assertFalse($layout->defaultCallbackCalled);
     }
 }

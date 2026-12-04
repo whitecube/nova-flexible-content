@@ -205,12 +205,6 @@ parameters:
 			path: src/Http/ScopedRequest.php
 
 		-
-			message: '#^Call to an undefined method Whitecube\\NovaFlexibleContent\\Layouts\\Layout\<TKey of \(int\|string\), TValue\>\:\:removeCallbackMethod\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/Layouts/Layout.php
-
-		-
 			message: '#^Call to function is_callable\(\) with callable\(Whitecube\\NovaFlexibleContent\\Flexible, Whitecube\\NovaFlexibleContent\\Layouts\\Layout\)\: void will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -261,6 +255,12 @@ parameters:
 		-
 			message: '#^Trait Illuminate\\Database\\Eloquent\\Concerns\\HasAttributes requires using class to extend Illuminate\\Database\\Eloquent\\Model, but Whitecube\\NovaFlexibleContent\\Layouts\\Layout does not\.$#'
 			identifier: class.missingExtends
+			count: 1
+			path: src/Layouts/Layout.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
 			count: 1
 			path: src/Layouts/Layout.php
 
