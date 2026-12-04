@@ -49,12 +49,6 @@ parameters:
 			path: src/Flexible.php
 
 		-
-			message: '#^Method Whitecube\\NovaFlexibleContent\\Flexible\:\:extractValue\(\) should return array\|null but empty return statement found\.$#'
-			identifier: return.empty
-			count: 1
-			path: src/Flexible.php
-
-		-
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
 			count: 2

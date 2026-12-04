@@ -407,7 +407,7 @@ class Flexible extends Field
         $value = $request[$attribute];
 
         if (! $value) {
-            return;
+            return null;
         }
 
         if (! is_array($value)) {
@@ -416,7 +416,7 @@ class Flexible extends Field
             // is not incoming Flexible content: actual submissions are decoded
             // into arrays by the InterceptFlexibleAttributes middleware.
             if (! in_array($request->method(), ['POST', 'PUT'])) {
-                return;
+                return null;
             }
 
             throw new \Exception('Unable to parse incoming Flexible content, data should be an array.');
