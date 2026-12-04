@@ -2,32 +2,30 @@
 
 namespace Whitecube\NovaFlexibleContent\Http;
 
+use Illuminate\Contracts\Support\MessageBag;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 use Whitecube\NovaFlexibleContent\Flexible;
-use Illuminate\Contracts\Support\MessageBag;
 
 trait TransformsFlexibleErrors
 {
     /**
      * Checks whether the given response's flexible errors can and should be transformed
      *
-     * @param  \Symfony\Component\HttpFoundation\Response  $response
      * @return bool
      */
     protected function shouldTransformFlexibleErrors(Response $response)
     {
-        return  $response->getStatusCode() === Response::HTTP_UNPROCESSABLE_ENTITY
+        return $response->getStatusCode() === Response::HTTP_UNPROCESSABLE_ENTITY
                 && is_a($response, JsonResponse::class);
     }
 
     /**
      * Updates given response's errors for the concerned flexible fields
      *
-     * @param  Response  $response
-     * @return \Symfony\Component\HttpFoundation\Response
+     * @return Response
      */
     protected function transformFlexibleErrors(Response $response)
     {
@@ -35,7 +33,9 @@ trait TransformsFlexibleErrors
 
         $errorBag = $response->exception?->validator?->errors();
         if ($errorBag instanceof MessageBag) {
-            $replaceMessages = function (array $messages) { $this->messages = $messages; };
+            $replaceMessages = function (array $messages) {
+                $this->messages = $messages;
+            };
             $replaceMessages->call($errorBag, $updatedResponseErrors['errors']);
         }
 
@@ -90,7 +90,7 @@ trait TransformsFlexibleErrors
      *
      * @param  array  $messages
      * @param  string  $key
-     * @param  \Whitecube\NovaFlexibleContent\Http\FlexibleAttribute  $attribute
+     * @param  FlexibleAttribute  $attribute
      * @return array
      */
     protected function transformMessages($messages, $key, $attribute)

@@ -8,7 +8,7 @@ use Illuminate\Support\Collection as BaseCollection;
  * @template TKey of array-key
  * @template TLayout of \Whitecube\NovaFlexibleContent\Layouts\Layout
  *
- * @extends \Illuminate\Support\Collection<TKey, TLayout>
+ * @extends BaseCollection<TKey, TLayout>
  */
 class Collection extends BaseCollection
 {

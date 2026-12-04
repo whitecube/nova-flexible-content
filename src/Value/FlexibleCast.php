@@ -3,10 +3,12 @@
 namespace Whitecube\NovaFlexibleContent\Value;
 
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
+use Illuminate\Database\Eloquent\Model;
 use Whitecube\NovaFlexibleContent\Concerns\HasFlexible;
+use Whitecube\NovaFlexibleContent\Layouts\Collection;
 use Whitecube\NovaFlexibleContent\Layouts\Layout;
 
-/** @implements \Illuminate\Contracts\Database\Eloquent\CastsAttributes<\Whitecube\NovaFlexibleContent\Layouts\Collection<array-key, \Whitecube\NovaFlexibleContent\Layouts\Layout>, mixed> */
+/** @implements CastsAttributes<Collection<array-key, Layout>, mixed> */
 class FlexibleCast implements CastsAttributes
 {
     use HasFlexible;
@@ -17,12 +19,12 @@ class FlexibleCast implements CastsAttributes
     protected $layouts = [];
 
     /**
-     * @var \Illuminate\Database\Eloquent\Model
+     * @var Model
      */
     protected $model;
 
     /**
-     * @return \Whitecube\NovaFlexibleContent\Layouts\Collection<array-key, \Whitecube\NovaFlexibleContent\Layouts\Layout>
+     * @return Collection<array-key, Layout>
      */
     public function get($model, string $key, $value, array $attributes)
     {

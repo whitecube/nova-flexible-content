@@ -21,7 +21,7 @@ class HasMediaLibraryTest extends TestCase
     }
 
     /** Regression test for #521 */
-    public function testNestedLayoutsFindTheUnderlyingMediaModel(): void
+    public function test_nested_layouts_find_the_underlying_media_model(): void
     {
         $model = new class extends Model implements HasMedia
         {

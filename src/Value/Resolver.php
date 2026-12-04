@@ -13,7 +13,7 @@ class Resolver implements ResolverInterface
      *
      * @param  mixed  $resource
      * @param  string  $attribute
-     * @param  \Illuminate\Support\Collection  $groups
+     * @param  Collection  $groups
      * @return string
      */
     public function set($resource, $attribute, $groups)
@@ -32,8 +32,8 @@ class Resolver implements ResolverInterface
      *
      * @param  mixed  $resource
      * @param  string  $attribute
-     * @param  \Whitecube\NovaFlexibleContent\Layouts\Collection  $layouts
-     * @return \Illuminate\Support\Collection<int, \Whitecube\NovaFlexibleContent\Layouts\Layout>
+     * @param  LayoutsCollection  $layouts
+     * @return Collection<int, Layout>
      */
     public function get($resource, $attribute, $layouts)
     {

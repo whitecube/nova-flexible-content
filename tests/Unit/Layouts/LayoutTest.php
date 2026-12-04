@@ -2,21 +2,21 @@
 
 namespace Tests\Unit\Layouts;
 
-use PHPUnit\Framework\TestCase;
-use Whitecube\NovaFlexibleContent\Flexible;
 use Laravel\Nova\Fields\DateTime;
 use Laravel\Nova\Fields\Image;
 use Laravel\Nova\Fields\Text;
+use PHPUnit\Framework\TestCase;
 use ReflectionFunction;
+use Whitecube\NovaFlexibleContent\Flexible;
 use Whitecube\NovaFlexibleContent\Layouts\Layout;
 
 class LayoutTest extends TestCase
 {
-    public function testDuplicateAndHydrate(): void
+    public function test_duplicate_and_hydrate(): void
     {
         $layout = new Layout('Test Layout', 'test', [
             DateTime::make('Created At'),
-            Text::make('Name', 'name', static function($resource, $attribute) {
+            Text::make('Name', 'name', static function ($resource, $attribute) {
                 return 'static-name';
             }),
         ]);
@@ -24,7 +24,7 @@ class LayoutTest extends TestCase
         // Should not throw any exceptions
         $duplicate = $layout->duplicateAndHydrate('keylikegenerated', [
             'created_at' => '2023-01-01 00:00:00',
-            'name' => 'Test'
+            'name' => 'Test',
         ]);
 
         $this->assertInstanceOf(Layout::class, $duplicate);
@@ -39,7 +39,7 @@ class LayoutTest extends TestCase
     }
 
     /** Regression test for #464 */
-    public function testForceFillUpdatesAttributeValues(): void
+    public function test_force_fill_updates_attribute_values(): void
     {
         $layout = new Layout('Any title', 'layout_name', [
             Text::make('Name A', 'name_a'),
@@ -55,7 +55,7 @@ class LayoutTest extends TestCase
         $this->assertSame('modified b', $layout->getAttribute('name_b'));
     }
 
-    public function testClonedFieldsCallbacksAreBoundToTheClone(): void
+    public function test_cloned_fields_callbacks_are_bound_to_the_clone(): void
     {
         // Nova's Image field defines its thumbnail, preview, download & delete
         // callbacks as closures reading "$this->value". Once cloned for a
@@ -69,7 +69,7 @@ class LayoutTest extends TestCase
         }
     }
 
-    public function testClonedFieldsKeepCallbacksBoundToOtherObjects(): void
+    public function test_cloned_fields_keep_callbacks_bound_to_other_objects(): void
     {
         $layout = new Layout('Foo', 'bar', [Text::make('Foo', 'foo')->readonly(fn () => true)]);
 
@@ -79,7 +79,7 @@ class LayoutTest extends TestCase
     }
 
     /** Regression test for #540 */
-    public function testFireRemoveCallbackOnlyInvokesTheGivenCallable(): void
+    public function test_fire_remove_callback_only_invokes_the_given_callable(): void
     {
         $received = null;
 
@@ -87,6 +87,7 @@ class LayoutTest extends TestCase
             $received = [$flexible, $layout];
         }) extends Layout
         {
+
             public bool $defaultCallbackCalled = false;
 
             protected function removeCallback(Flexible $flexible, $layout)
@@ -103,7 +104,7 @@ class LayoutTest extends TestCase
         $this->assertFalse($layout->defaultCallbackCalled);
     }
 
-    public function testDuplicateAndHydrateKeepsTheLayoutLimit(): void
+    public function test_duplicate_and_hydrate_keeps_the_layout_limit(): void
     {
         $layout = new class('Foo', 'bar', []) extends Layout
         {

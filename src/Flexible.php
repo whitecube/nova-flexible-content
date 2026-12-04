@@ -2,10 +2,12 @@
 
 namespace Whitecube\NovaFlexibleContent;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Laravel\Nova\Fields\Field;
 use Laravel\Nova\Fields\SupportsDependentFields;
 use Laravel\Nova\Http\Requests\NovaRequest;
+use Whitecube\NovaFlexibleContent\Http\FlexibleAttribute;
 use Whitecube\NovaFlexibleContent\Http\ScopedRequest;
 use Whitecube\NovaFlexibleContent\Layouts\Collection as LayoutsCollection;
 use Whitecube\NovaFlexibleContent\Layouts\Layout;
@@ -13,6 +15,7 @@ use Whitecube\NovaFlexibleContent\Layouts\LayoutInterface;
 use Whitecube\NovaFlexibleContent\Layouts\Preset;
 use Whitecube\NovaFlexibleContent\Value\Resolver;
 use Whitecube\NovaFlexibleContent\Value\ResolverInterface;
+use Whitecube\NovaPage\Pages\Template;
 
 /**
  * @phpstan-import-type TFieldValidationRules from \Laravel\Nova\Fields\Field
@@ -31,21 +34,21 @@ class Flexible extends Field
     /**
      * The available layouts collection
      *
-     * @var \Whitecube\NovaFlexibleContent\Layouts\Collection
+     * @var LayoutsCollection
      */
     protected $layouts;
 
     /**
      * The currently defined layout groups
      *
-     * @var \Illuminate\Support\Collection
+     * @var Collection
      */
     protected $groups;
 
     /**
      * The field's value setter & getter
      *
-     * @var \Whitecube\NovaFlexibleContent\Value\ResolverInterface
+     * @var ResolverInterface
      */
     protected $resolver;
 
@@ -59,7 +62,7 @@ class Flexible extends Field
     /**
      * All the validated attributes
      *
-     * @var \Illuminate\Database\Eloquent\Model
+     * @var Model
      */
     public static $model;
 
@@ -84,7 +87,7 @@ class Flexible extends Field
     }
 
     /**
-     * @param  string  $component The name of the component to use for the menu
+     * @param  string  $component  The name of the component to use for the menu
      * @param  array  $data
      * @return $this
      */
@@ -160,7 +163,7 @@ class Flexible extends Field
     public function resolver($resolver)
     {
         if (is_string($resolver) && is_a($resolver, ResolverInterface::class, true)) {
-            $resolver = new $resolver();
+            $resolver = new $resolver;
         }
 
         if (! ($resolver instanceof ResolverInterface)) {
@@ -191,7 +194,7 @@ class Flexible extends Field
         $layout = $arguments[0];
 
         if (is_string($layout) && is_a($layout, LayoutInterface::class, true)) {
-            $layout = new $layout();
+            $layout = new $layout;
         }
 
         if (! ($layout instanceof LayoutInterface)) {
@@ -233,13 +236,12 @@ class Flexible extends Field
     /**
      * Push a layout instance into the layouts collection
      *
-     * @param  \Whitecube\NovaFlexibleContent\Layouts\LayoutInterface  $layout
      * @return void
      */
     protected function registerLayout(LayoutInterface $layout)
     {
         if (! $this->layouts) {
-            $this->layouts = new LayoutsCollection();
+            $this->layouts = new LayoutsCollection;
             $this->withMeta(['layouts' => $this->layouts]);
         }
 
@@ -250,8 +252,6 @@ class Flexible extends Field
      * Resolve the field's value.
      *
      * @param  mixed  $resource
-     * @param  string|null  $attribute
-     * @return void
      */
     public function resolve($resource, ?string $attribute = null): void
     {
@@ -268,8 +268,6 @@ class Flexible extends Field
      * Resolve the field's value for display on index and detail views.
      *
      * @param  mixed  $resource
-     * @param  string|null  $attribute
-     * @return void
      */
     public function resolveForDisplay($resource, ?string $attribute = null): void
     {
@@ -284,10 +282,6 @@ class Flexible extends Field
 
     /**
      * Check showing on detail.
-     *
-     * @param  NovaRequest  $request
-     * @param $resource
-     * @return bool
      */
     public function isShownOnDetail(NovaRequest $request, $resource): bool
     {
@@ -301,7 +295,6 @@ class Flexible extends Field
     /**
      * Hydrate the given attribute on the model based on the incoming request.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @param  string  $requestAttribute
      * @param  object  $model
      * @param  string  $attribute
@@ -335,9 +328,7 @@ class Flexible extends Field
     /**
      * Process an incoming POST Request
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @param  string  $requestAttribute
-     * @return array
      */
     protected function syncAndFillGroups(NovaRequest $request, $requestAttribute): array
     {
@@ -377,7 +368,7 @@ class Flexible extends Field
     /**
      * Fire's the remove callbacks on the layouts
      *
-     * @param  \Illuminate\Support\Collection<array-key, \Whitecube\NovaFlexibleContent\Layouts\Layout>  $new_groups This should be (all) the new groups to bne compared against to find the removed groups
+     * @param  Collection<array-key, Layout>  $new_groups  This should be (all) the new groups to bne compared against to find the removed groups
      * @return void
      */
     protected function fireRemoveCallbacks(Collection $new_groups)
@@ -398,7 +389,6 @@ class Flexible extends Field
     /**
      * Find the flexible's value in given request
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @param  string  $attribute
      * @return null|array
      */
@@ -428,8 +418,8 @@ class Flexible extends Field
     /**
      * Resolve all contained groups and their fields
      *
-     * @param  \Illuminate\Support\Collection  $groups
-     * @return \Illuminate\Support\Collection
+     * @param  Collection  $groups
+     * @return Collection
      */
     protected function resolveGroups($groups)
     {
@@ -442,8 +432,8 @@ class Flexible extends Field
      * Resolve all contained groups and their fields for display on index and
      * detail views.
      *
-     * @param  \Illuminate\Support\Collection  $groups
-     * @return \Illuminate\Support\Collection
+     * @param  Collection  $groups
+     * @return Collection
      */
     protected function resolveGroupsForDisplay($groups)
     {
@@ -458,7 +448,7 @@ class Flexible extends Field
      *
      * @param  mixed  $resource
      * @param  string  $attribute
-     * @return \Illuminate\Support\Collection
+     * @return Collection
      */
     protected function buildGroups($resource, $attribute)
     {
@@ -473,7 +463,7 @@ class Flexible extends Field
      * Find an existing group based on its key
      *
      * @param  string  $key
-     * @return \Whitecube\NovaFlexibleContent\Layouts\Layout
+     * @return Layout
      */
     protected function findGroup($key)
     {
@@ -487,7 +477,7 @@ class Flexible extends Field
      *
      * @param  string  $layout
      * @param  string  $key
-     * @return null|\Whitecube\NovaFlexibleContent\Layouts\Layout
+     * @return null|Layout
      */
     protected function newGroup($layout, $key)
     {
@@ -503,8 +493,8 @@ class Flexible extends Field
     /**
      * Get the validation rules for this field & its contained fields.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array<array-key, array<int, mixed>>
+     *
      * @phpstan-return array<string, array<int, TFieldValidationRules>>
      */
     public function getRules(NovaRequest $request): array
@@ -515,7 +505,6 @@ class Flexible extends Field
     /**
      * Get the creation rules for this field & its contained fields.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @return array|string
      */
     public function getCreationRules(NovaRequest $request): array
@@ -528,9 +517,6 @@ class Flexible extends Field
 
     /**
      * Get the update rules for this field & its contained fields.
-     *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
-     * @return array
      */
     public function getUpdateRules(NovaRequest $request): array
     {
@@ -543,7 +529,6 @@ class Flexible extends Field
     /**
      * Retrieve contained fields rules and assign them to nested array attributes
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @param  string  $specificty
      * @return array
      */
@@ -574,7 +559,6 @@ class Flexible extends Field
     /**
      * Format all contained fields rules and return them.
      *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
      * @param  array  $value
      * @param  string  $specificty
      * @return array
@@ -592,14 +576,13 @@ class Flexible extends Field
 
             return $group->generateRules($scope, $specificty, $this->attribute.'.'.$key);
         })
-                ->collapse()
-                ->all();
+            ->collapse()
+            ->all();
     }
 
     /**
      * Transform Flexible rules array into an actual validator rules array
      *
-     * @param  array  $rules
      * @return array
      */
     protected function getCleanedRules(array $rules)
@@ -613,7 +596,6 @@ class Flexible extends Field
      * Add validation keys to the valdiatedKeys register, which will be
      * used for transforming validation errors later in the request cycle.
      *
-     * @param  array  $rules
      * @return void
      */
     protected static function registerValidationKeys(array $rules)
@@ -631,7 +613,7 @@ class Flexible extends Field
      * Return a previously registered validation key
      *
      * @param  string  $key
-     * @return null|\Whitecube\NovaFlexibleContent\Http\FlexibleAttribute
+     * @return null|FlexibleAttribute
      */
     public static function getValidationKey($key)
     {
@@ -648,11 +630,11 @@ class Flexible extends Field
     {
         if (is_a($model, \Laravel\Nova\Resource::class)) {
             $model = $model->model();
-        } elseif (is_a($model, \Whitecube\NovaPage\Pages\Template::class)) {
+        } elseif (is_a($model, Template::class)) {
             $model = $model->getOriginal();
         }
 
-        if (! is_a($model, \Illuminate\Database\Eloquent\Model::class)) {
+        if (! is_a($model, Model::class)) {
             return;
         }
 
@@ -662,7 +644,7 @@ class Flexible extends Field
     /**
      * Return the previously registered origin model
      *
-     * @return null|\Illuminate\Database\Eloquent\Model
+     * @return null|Model
      */
     public static function getOriginModel()
     {
