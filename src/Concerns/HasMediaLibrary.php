@@ -27,8 +27,9 @@ trait HasMediaLibrary
     {
         $model = Flexible::getOriginModel() ?? $this->model;
 
+        // Nested layouts are attached to their parent layout.
         while ($model instanceof Layout) {
-            $model = $model->getMediaModel();
+            $model = $model->model;
         }
 
         if (is_null($model) || ! ($model instanceof HasMedia)) {
