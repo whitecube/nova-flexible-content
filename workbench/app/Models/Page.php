@@ -3,6 +3,7 @@
 namespace Workbench\App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Whitecube\NovaFlexibleContent\Value\FlexibleCast;
 
 class Page extends Model
 {
@@ -11,7 +12,7 @@ class Page extends Model
     protected function casts(): array
     {
         return [
-            'content' => 'array',
+            'content' => FlexibleCast::class,
         ];
     }
 }
