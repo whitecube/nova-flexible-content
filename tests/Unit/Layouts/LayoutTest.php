@@ -102,4 +102,14 @@ class LayoutTest extends TestCase
         $this->assertSame([$flexible, $layout], $received);
         $this->assertFalse($layout->defaultCallbackCalled);
     }
+
+    public function testDuplicateAndHydrateKeepsTheLayoutLimit(): void
+    {
+        $layout = new class('Foo', 'bar', []) extends Layout
+        {
+            protected $limit = 2;
+        };
+
+        $this->assertSame(2, $layout->duplicateAndHydrate('key')->jsonSerialize()['limit']);
+    }
 }

@@ -47,4 +47,47 @@ class FlexibleFieldTest extends TestCase
             'content' => $page->getRawOriginal('content'),
         ])->assertOk()->assertJsonPath('helpText', 'Subtitle of Homepage');
     }
+
+    public function test_groups_can_be_created_updated_and_removed(): void
+    {
+        $this->post('/nova-api/pages', [
+            'title' => 'Home',
+            '___nova_flexible_content_fields' => json_encode(['content']),
+            'content' => json_encode([
+                ['layout' => 'paragraph', 'key' => 'a1b2c3d4e5f6g7h8', 'attributes' => ['a1b2c3d4e5f6g7h8__text' => 'First']],
+                ['layout' => 'paragraph', 'key' => 'i1j2k3l4m5n6o7p8', 'attributes' => ['i1j2k3l4m5n6o7p8__text' => 'Second']],
+            ]),
+        ], ['Accept' => 'application/json'])->assertCreated();
+
+        $page = Page::sole();
+
+        $this->assertSame(['First', 'Second'], $page->content->map->text->all());
+
+        $this->put("/nova-api/pages/{$page->id}", [
+            'title' => 'Home',
+            '___nova_flexible_content_fields' => json_encode(['content']),
+            'content' => json_encode([
+                ['layout' => 'paragraph', 'key' => 'i1j2k3l4m5n6o7p8', 'attributes' => ['i1j2k3l4m5n6o7p8__text' => 'Second, updated']],
+            ]),
+        ], ['Accept' => 'application/json'])->assertOk();
+
+        $this->assertSame(['Second, updated'], $page->fresh()->content->map->text->all());
+    }
+
+    /** Covers #424 */
+    public function test_validation_errors_are_keyed_by_group_attribute(): void
+    {
+        $page = $this->createPage();
+
+        $response = $this->put("/nova-api/pages/{$page->id}", [
+            'title' => 'Home',
+            '___nova_flexible_content_fields' => json_encode(['content']),
+            'content' => json_encode([
+                ['layout' => 'paragraph', 'key' => 'a1b2c3d4e5f6g7h8', 'attributes' => ['a1b2c3d4e5f6g7h8__text' => '']],
+            ]),
+        ], ['Accept' => 'application/json'])->assertUnprocessable()->assertJsonValidationErrors(['a1b2c3d4e5f6g7h8__text']);
+
+        // The exception's error bag uses the same keys as the response.
+        $this->assertSame(['a1b2c3d4e5f6g7h8__text'], $response->exception->validator->errors()->keys());
+    }
 }
