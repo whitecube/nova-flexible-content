@@ -5,6 +5,7 @@ namespace Tests\Unit\Layouts;
 use PHPUnit\Framework\TestCase;
 use Laravel\Nova\Fields\DateTime;
 use Laravel\Nova\Fields\Text;
+use Whitecube\NovaFlexibleContent\Flexible;
 use Whitecube\NovaFlexibleContent\Layouts\Layout;
 
 class LayoutTest extends TestCase
@@ -33,5 +34,20 @@ class LayoutTest extends TestCase
         $textField = $duplicate->fields()[1];
         $textField->resolve(null);
         $this->assertEquals('static-name', $textField->value);
+    }
+
+    public function testFireRemoveCallbackInvokesCallable(): void
+    {
+        $received = [];
+        $callback = function ($flexible, $layout) use (&$received) {
+            $received = [$flexible, $layout];
+
+            return 'callback-result';
+        };
+        $layout = new Layout(removeCallbackMethod: $callback);
+        $flexible = $this->createMock(Flexible::class);
+
+        $this->assertSame('callback-result', $layout->fireRemoveCallback($flexible));
+        $this->assertSame([$flexible, $layout], $received);
     }
 }
