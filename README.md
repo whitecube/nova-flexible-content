@@ -25,7 +25,7 @@ composer require whitecube/nova-flexible-content
 
 | Version | Laravel Nova | Laravel | PHP |
 |---------|--------------|---------|-----|
-| 2.x     | 5.12+        | 12, 13  | 8.2+ |
+| 2.x     | 5.12.1+      | 12, 13  | 8.2+ |
 | 1.x     | 4.x          | 9 – 12  | 8.0+ |
 
 Version 1.x (Nova 4) is no longer maintained.
