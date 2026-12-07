@@ -21,6 +21,10 @@ jobs:
             testbench: '10.*'
           - laravel: '13.*'
             testbench: '11.*'
+          # Testbench's skeleton config uses PHP 8.5's Pdo\Mysql constants since 10.8
+          - php: '8.5'
+            laravel: '12.*'
+            testbench: '^10.8'
         exclude:
           - laravel: '13.*'
             php: '8.2'
