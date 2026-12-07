@@ -9,7 +9,9 @@ use Spatie\MediaLibrary\Downloaders\DefaultDownloader;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Exceptions\InvalidUrl;
+use Spatie\MediaLibrary\MediaCollections\FileAdder;
 use Spatie\MediaLibrary\MediaCollections\MediaRepository;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Whitecube\NovaFlexibleContent\FileAdder\FileAdderFactory;
 use Whitecube\NovaFlexibleContent\Flexible;
 use Whitecube\NovaFlexibleContent\Layouts\Layout;
@@ -20,15 +22,14 @@ trait HasMediaLibrary
 
     /**
      * Return the underlying model implementing the HasMedia interface
-     *
-     * @return \Spatie\MediaLibrary\HasMedia
      */
     protected function getUnderlyingMediaModel(): HasMedia
     {
         $model = Flexible::getOriginModel() ?? $this->model;
 
+        // Nested layouts are attached to their parent layout.
         while ($model instanceof Layout) {
-            $model = $model->getMediaModel();
+            $model = $model->model;
         }
 
         if (is_null($model) || ! ($model instanceof HasMedia)) {
@@ -41,10 +42,9 @@ trait HasMediaLibrary
     /**
      * Add a file to the medialibrary.
      *
-     * @param  string|\Symfony\Component\HttpFoundation\File\UploadedFile  $file
-     * @return \Spatie\MediaLibrary\MediaCollections\FileAdder
+     * @param  string|UploadedFile  $file
      */
-    public function addMedia($file): \Spatie\MediaLibrary\MediaCollections\FileAdder
+    public function addMedia($file): FileAdder
     {
         return app(FileAdderFactory::class)
             ->create($this->getUnderlyingMediaModel(), $file, $this->getSuffix())
@@ -58,7 +58,7 @@ trait HasMediaLibrary
      * @param  string  $url
      * @param  string|array<string>  ...$allowedMimeTypes
      */
-    public function addMediaFromUrl($url, ...$allowedMimeTypes): \Spatie\MediaLibrary\MediaCollections\FileAdder
+    public function addMediaFromUrl($url, ...$allowedMimeTypes): FileAdder
     {
         if (! Str::startsWith($url, ['http://', 'https://'])) {
             throw InvalidUrl::doesNotStartWithProtocol($url);
@@ -68,7 +68,7 @@ trait HasMediaLibrary
             'media-library.media_downloader',
             DefaultDownloader::class
         );
-        $temporaryFile = (new $downloader())->getTempFile($url);
+        $temporaryFile = (new $downloader)->getTempFile($url);
         $this->guardAgainstInvalidMimeType($temporaryFile, $allowedMimeTypes);
 
         $filename = basename(parse_url($url, PHP_URL_PATH));
@@ -93,9 +93,7 @@ trait HasMediaLibrary
     /**
      * Get media collection by its collectionName.
      *
-     * @param  string  $collectionName
      * @param  array|callable  $filters
-     * @return \Illuminate\Support\Collection
      */
     public function getMedia(string $collectionName = 'default', $filters = []): Collection
     {
@@ -116,7 +114,6 @@ trait HasMediaLibrary
     /**
      * Resolve fields for display using given attributes.
      *
-     * @param  array  $attributes
      * @return array
      */
     public function resolveForDisplay(array $attributes = [])
@@ -136,9 +133,8 @@ trait HasMediaLibrary
      * The default behaviour when removed
      * Should remove all related medias except if shouldDeletePreservingMedia returns true
      *
-     * @param  Flexible  $flexible
      * @param  Layout  $layout
-     * @return mixed
+     * @return void
      */
     protected function removeCallback(Flexible $flexible, $layout)
     {
@@ -147,12 +143,12 @@ trait HasMediaLibrary
         }
 
         $collectionsToClear = config('media-library.media_model')::select('collection_name')
-          ->where('collection_name', 'like', '%'.$this->getSuffix())
-          ->distinct()
-          ->pluck('collection_name')
-          ->map(function ($value) {
-              return str_replace($this->getSuffix(), '', $value);
-          });
+            ->where('collection_name', 'like', '%'.$this->getSuffix())
+            ->distinct()
+            ->pluck('collection_name')
+            ->map(function ($value) {
+                return str_replace($this->getSuffix(), '', $value);
+            });
 
         foreach ($collectionsToClear as $collection) {
             $layout->clearMediaCollection($collection);

@@ -8,7 +8,7 @@ use Whitecube\NovaFlexibleContent\Layouts\Layout;
 
 class CollectionTest extends TestCase
 {
-    public function testFind(): void
+    public function test_find(): void
     {
         $collection = new Collection([new Layout('Foo', 'bar')]);
 

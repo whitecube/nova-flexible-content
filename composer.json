@@ -18,15 +18,21 @@
         }
     ],
     "require": {
-        "php": "^8.1",
+        "php": "^8.2",
         "ext-json": "*",
-        "laravel/nova": "^5.0"
+        "illuminate/support": "^12.0|^13.0",
+        "laravel/nova": "^5.12.1"
     },
     "require-dev": {
-        "laravel/nova-devtool": "^1.1.5",
-        "laravel/pint": "^1.2",
-        "phpunit/phpunit": "^9.6",
-        "psalm/plugin-laravel": "^2.0"
+        "larastan/larastan": "^3.16",
+        "laravel/nova-devtool": "^1.11",
+        "laravel/pint": "^1.18",
+        "orchestra/testbench": "^10.0|^11.0",
+        "phpunit/phpunit": "^11.5|^12.0",
+        "spatie/laravel-medialibrary": "^11.12"
+    },
+    "suggest": {
+        "spatie/laravel-medialibrary": "Required to use the HasMediaLibrary layout concern (^11.12)."
     },
     "autoload": {
         "psr-4": {
@@ -60,9 +66,7 @@
     "minimum-stability": "dev",
     "prefer-stable": true,
     "scripts": {
-        "psalm": "psalm --find-unused-psalm-suppress --output-format=phpstorm",
-        "psalm-update-baseline": "psalm --set-baseline=psalm-baseline.xml",
-        "test": "phpunit --colors=always tests",
+        "test": "phpunit",
         "fix-style": "./vendor/bin/pint",
         "post-autoload-dump": [
             "@clear",
@@ -78,6 +82,7 @@
         ],
         "lint": [
             "@php vendor/bin/pint --ansi"
-        ]
+        ],
+        "analyse": "phpstan analyse --memory-limit=1G"
     }
 }

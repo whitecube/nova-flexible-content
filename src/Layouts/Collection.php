@@ -8,7 +8,7 @@ use Illuminate\Support\Collection as BaseCollection;
  * @template TKey of array-key
  * @template TLayout of \Whitecube\NovaFlexibleContent\Layouts\Layout
  *
- * @extends \Illuminate\Support\Collection<TKey, TLayout>
+ * @extends BaseCollection<TKey, TLayout>
  */
 class Collection extends BaseCollection
 {
@@ -16,9 +16,7 @@ class Collection extends BaseCollection
      * Find a layout based on its name
      *
      * @param  string  $name
-     * @return \Whitecube\NovaFlexibleContent\Layouts\Layout|null
-     *
-     * @psalm-return TLayout|null
+     * @return TLayout|null
      */
     public function find($name)
     {

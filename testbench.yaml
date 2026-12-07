@@ -1,6 +1,7 @@
 laravel: '@testbench'
 
 providers:
+  - Inertia\ServiceProvider
   - Laravel\Nova\NovaServiceProvider
   - Laravel\Nova\NovaCoreServiceProvider
   - Whitecube\NovaFlexibleContent\FieldServiceProvider
